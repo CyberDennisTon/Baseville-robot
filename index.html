@@ -13,7 +13,7 @@
   :root { --bg:#0f1724; --panel:#172235; --panel2:#1f2d45; --text:#eef3fb; --muted:#9fb0c8; --accent:#ffb020;
           --good:#2ecc71; --bad:#ff5a5a; --factory:#ff8a2a; --customer:#3fa7ff; --start:#9b59ff; }
   * { box-sizing:border-box; }
-  html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family:"Segoe UI",Roboto,Arial,sans-serif; overflow:hidden; user-select:none; -webkit-user-select:none; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family:"Segoe UI",Roboto,Arial,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans JP",sans-serif; overflow:hidden; user-select:none; -webkit-user-select:none; }
   #app { display:grid; grid-template-rows:auto 1fr; height:100vh; height:100dvh; }
   button, input { touch-action:manipulation; }
   header { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:1.1vh 18px; min-width:0; background:var(--panel); border-bottom:2px solid #233350; }
@@ -140,6 +140,9 @@
   @keyframes shake { 20%,60% { transform:translateX(-7px); } 40%,80% { transform:translateX(7px); } }
   .glow { border-color:var(--accent) !important; animation:glow 1s infinite; }
   @keyframes glow { 50% { box-shadow:0 0 0 6px rgba(255,176,32,.35), 0 0 22px rgba(255,176,32,.55); } }
+  .lang-seg { display:flex; gap:0; background:#0c1320; border:1px solid #3a5280; border-radius:10px; overflow:hidden; flex:none; }
+  .lang-seg button { background:transparent; color:#c9d6ea; border:0; padding:7px 11px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+  .lang-seg button.on { background:var(--accent); color:#1a1300; }
   .tut { width:100%; display:flex; align-items:center; gap:16px; background:linear-gradient(135deg,#2b3f6b,#22355a); border:2px solid #4a6aa8; border-radius:16px; padding:1.6vh 20px; margin-top:1.6vh; cursor:pointer; color:var(--text); font:inherit; text-align:left; }
   .tut:hover, .tut:focus { border-color:var(--accent); outline:none; }
   .tut .i { font-size:clamp(30px,2.6vw,40px); }
@@ -206,7 +209,7 @@
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
       <h2>🤖 BASEville <span>Robot Programmer</span></h2>
-      <button class="small-btn" id="btnLang2">🌐 English</button>
+      <div class="lang-seg" id="btnLang2"><button data-lang="id">ID</button><button data-lang="en">EN</button><button data-lang="ja">日本語</button></div>
     </div>
     <p data-t="intro"></p>
     <div class="how" id="how"></div>
@@ -312,6 +315,7 @@ const TXT = {
     lessonDone:"✅ Pelajaran selesai!", nextLesson:"Pelajaran Berikutnya ➜", tutFinish:"Mulai Level Mudah ➜",
     tutAllDone:"Kamu sudah bisa memprogram robot! Ingat: START = S · persimpangan = L / S / R · ujung garis = L / R. Sekarang coba level Mudah!",
     skipTut:"⏭ Lewati Tutorial",
+    triesUnit:"percobaan", playerDef:"Pemain",
   },
   en: {
     sLevel:"Level", sTrack:"Track", sTarget:"Target", sTries:"Attempts", sStars:"Stars", menu:"Menu",
@@ -355,10 +359,56 @@ const TXT = {
     lessonDone:"✅ Lesson complete!", nextLesson:"Next Lesson ➜", tutFinish:"Start Easy Level ➜",
     tutAllDone:"You can program the robot now! Remember: START = S · junction = L / S / R · dead end = L / R. Now try the Easy level!",
     skipTut:"⏭ Skip Tutorial",
+    triesUnit:"attempts", playerDef:"Player",
+  },
+  ja: {
+    sLevel:"レベル", sTrack:"コース", sTarget:"目標", sTries:"挑戦", sStars:"星", menu:"メニュー",
+    orders:"注文", carrying:"ロボットの荷物:", program:"ロボットのプログラム", left:"左", straight:"まっすぐ", right:"右",
+    undo:"⌫ 1つ消す", clear:"全部消す", run:"▶ 実行", skip:"⏭ コースをスキップ", retry:"↺ もう一度", nextPlayer:"次のプレイヤー",
+    intro:'ぼくたちの大会ロボットと同じライントレースロボットをプログラムしよう！ロボットは黒い線の上を自分で走り、<b style="color:var(--accent)">START</b>・<b style="color:var(--accent)">交差点</b>・<b style="color:var(--accent)">行き止まり</b>に着くたびに、プログラムから<b>命令を1つ</b>読みます：<b>L</b>（左）、<b>S</b>（まっすぐ）、<b>R</b>（右）。工場 <b style="color:var(--factory)">A B C</b> で荷物を受け取り、お客さん <b style="color:var(--customer)">X Y Z</b> に届けよう。各レベルに3コースあります。',
+    how:["ロボットは START 🏁 から出発、最初の命令は S（まっすぐ）", "交差点では L（左）・S（まっすぐ）・R（右）", "行き止まり（工場 / お客さん）ではUターン：L か R", "ふつうのカーブは自動で曲がります", "荷物は着いたら自動で受け取り / 配達", "荷物は1つだけ運べます · 命令がまちがうとロボットは止まります"],
+    namePh:"名前を入力して、チュートリアルかレベルを選んでね（T / 1 / 2 / 3）",
+    easy:"かんたん", medium:"ふつう", hard:"むずかしい",
+    lvEasyT:"🟢 かんたん", lvEasyD:"小さいコース3つ、注文1つ。プログラムの道すじと命令の番号がマップに表示されます。",
+    lvMedT:"🟡 ふつう", lvMedD:"大きめのコース3つ、注文2つ。道すじは表示されません。頭の中でルートを考えよう！",
+    lvHardT:"🔴 むずかしい", lvHardD:"工場3つ・お客さん3人の大きなマップ。最後は本物の BASEville 大会コース！ロボットは荷物Bを持って工場Bから出発します。",
+    lbTitle:"🏆 ランキング", lbEmpty:"まだ記録がありません。一番乗りになろう！",
+    progEmpty:"START での最初の命令：S（まっすぐ）↑",
+    hintEasy:"🟢 黄色の点線がプログラムの道すじ。マップの数字は、その地点で使う命令の番号です。",
+    hintOther:"💡 ロボットが命令を読むのは START・交差点（大きな黒い四角）・行き止まり（L / R でUターン）です。",
+    keys:"⌨️ ← ↑ → 命令を追加 · Backspace 1つ消す · Del 全部消す · Enter 実行 · C カメラ · F 全画面 · M 音",
+    ready:"プログラムを作って ▶ 実行 を押そう！",
+    running:"ロボットが走っています…",
+    picked:g=>`📦 荷物${g}を積みました！`, delivered:(g,c)=>`✅ 荷物${g}を${c}に届けました！`, orderDone:c=>`🎉 ${c}の注文、完了！`,
+    lostStart:n=>`🛑 ${n}番目の命令がちがいます：START では最初に S（まっすぐ）！`,
+    lostPad:n=>`🛑 ${n}番目の命令がちがいます：行き止まりではUターン、L か R を使おう！`,
+    lostJunction:n=>`🛑 ${n}番目の命令がちがいます：その方向には線がありません！プログラムを直してもう一度。`,
+    out:"🛑 命令がなくなりました！ロボットが命令を待っています。命令を追加してもう一度。",
+    loop:"🛑 ロボットが同じところをぐるぐる回っています。別のプログラムを試そう！",
+    trackWin:"🏆 コースクリア！",
+    target:n=>`${n}命令`,
+    used:"使った命令", best:"最少の命令数", tries:"挑戦回数",
+    star3:"パーフェクト！いちばん短いプログラムです！🤖", star2:"すごい！ベストまであと少し。", star1:"クリア！もっと短くできるかな？もう一度やってみよう！",
+    nextTrack:"次のコース ➜", finishLevel:"結果を見る ➜",
+    levelDone:lv=>`🎉 ${lv}レベル クリア！`, totalStars:"星の合計", totalTries:"挑戦回数の合計",
+    endGood:"すごい！ぼくたちの大会ロボットも、こんなふうに L / S / R の文字でプログラムしています 🤖", endMeh:"いいね！もう一度遊んで星をもっと集めよう。",
+    next:{easy:"ふつうへ ➜", medium:"むずかしいへ ➜", hard:"むずかしいをもう一度 ➜"},
+    skipped:"スキップ", trackN:n=>`コース ${n}`,
+    carryNone:"—", factory:"工場", customer:"お客さん", start:"START",
+    cam:{ angled:"🎥 3D", follow:"🎥 追跡", top:"🎥 真上", flat:"🗺️ 2D" },
+    tutorial:"練習", tutT:"チュートリアル：まず練習", tutD:"はじめての人へ！短いレッスン4つ（約2分）で、ロボットのプログラムを一歩ずつ学べます。",
+    lesson:n=>`レッスン ${n}`, coachRun:'プログラム完成！🎉 <b class="k">▶ 実行</b>（または <b class="k">Enter</b>）を押してロボットを見てみよう！',
+    coachWatch:"ロボットを見ていてね… 命令を読むたびに、その命令が黄色に光ります。",
+    coachWrong:"うーん、それじゃないよ 🙂 上のヒントを見てね。",
+    lessonDone:"✅ レッスンクリア！", nextLesson:"次のレッスン ➜", tutFinish:"かんたんレベルを始める ➜",
+    tutAllDone:"これでロボットをプログラムできるね！覚えよう：START = S · 交差点 = L / S / R · 行き止まり = L / R。次はかんたんレベルに挑戦！",
+    skipTut:"⏭ チュートリアルをスキップ",
+    triesUnit:"回", playerDef:"プレイヤー",
   }
 };
 let lang = "id";
-const t = k => TXT[lang][k];
+const LANGS = ["id", "en", "ja"];
+const t = k => TXT[lang][k] ?? TXT.en[k];
 
 // ============================ TRACKS (hand-made) ============================
 // ASCII tracks: S = start, A B C = factories, X Y Z = customers, + = junction / corner, - and | = lines.
@@ -460,6 +510,32 @@ const TRACKS = {
     { name:{id:"Lintasan Lomba BASEville",en:"The Real BASEville Track"}, orders:{Y:["B"],X:["A"]}, real:true, start:"B", startCargo:"B" },
   ]
 };
+
+
+// Japanese names and tutorial texts
+(() => {
+  const names = { tutorial:["はじめての命令","交差点","行き止まり","カーブ"], easy:["十字路","ふたご道","かいだん"],
+    medium:["3本の道","Zの道","ダブルボックス"], hard:["小さな町","環状道路","本物の BASEville 大会コース"] };
+  for (const lv in names) names[lv].forEach((n, i) => { TRACKS[lv][i].name.ja = n; });
+  const G = [
+    { intro:"これがぼくたちのロボット！黒い線を自分でたどって走ります。きみの仕事は命令を出すこと。ロボットはもう、お客さん <b>X</b> への荷物 <b>A</b> を持っています。",
+      steps:['START での最初の命令はいつも <b>S</b>（まっすぐ）。<b class="k">↑</b> か <b class="k">S</b> ボタンを押そう。'] },
+    { intro:"<b>交差点</b>（大きな黒い四角）でロボットは止まり、次の命令を読みます。",
+      steps:['まずは START で <b>S</b>。<b class="k">↑</b> を押そう。',
+             'ロボットは右を向いて交差点に着きます。<b>X</b> は下にあるので、ロボットから見ると<b>右</b>に曲がります。<b class="k">→</b>（R）を押そう。'] },
+    { intro:"今度はまず<b>工場Aで荷物を受け取って</b>から、<b>X</b> に届けます。行き止まりではUターンが必要です。",
+      steps:['スタート：START で <b>S</b>。<b class="k">↑</b> を押そう。',
+             '交差点では、工場 <b>A</b> はロボットのまっすぐ前。<b class="k">↑</b>（S）を押そう。',
+             '工場Aで荷物を受け取ったら<b>Uターン</b>。行き止まりでは <b>L</b> でも <b>R</b> でもOK！<b class="k">←</b> か <b class="k">→</b> を押そう。',
+             'ロボットは<b>左</b>を向いて交差点にもどります。X は下にあるので、ロボットから見ると<b>左</b>。<b class="k">←</b>（L）を押そう。'] },
+    { intro:"分かれ道のないふつうのカーブは<b>自動</b>で曲がるので、命令はいりません。A を受け取って X に届けよう！",
+      steps:['スタート：START で <b>S</b>。<b class="k">↑</b> を押そう。',
+             '交差点では、<b>A</b> は下 = ロボットの<b>右</b>側。<b class="k">→</b>（R）を押そう。',
+             '工場AでUターン：<b class="k">←</b> か <b class="k">→</b>。',
+             'ロボットは<b>上</b>を向いて交差点にもどります。X への道は<b>右</b>。<b class="k">→</b>（R）を押そう。そのあとの2つのカーブは自動！'] },
+  ];
+  G.forEach((g, i) => { const tg = TRACKS.tutorial[i].guide; tg.intro.ja = g.intro; g.steps.forEach((st, j) => { tg.steps[j].text.ja = st; }); });
+})();
 
 // The real BASEville competition track (1 unit = 10 cm)
 const REAL = {
@@ -731,7 +807,7 @@ const sfx = {
 
 // ============================ TEXT TEXTURES ============================
 function textCanvas(lines, opt = {}) {
-  const fs = opt.size || 64, pad = opt.pad || 18, font = `${opt.weight || 800} ${fs}px Segoe UI, Arial, sans-serif`;
+  const fs = opt.size || 64, pad = opt.pad || 18, font = `${opt.weight || 800} ${fs}px Segoe UI, Arial, Hiragino Sans, Yu Gothic, Meiryo, Noto Sans JP, sans-serif`;
   const c = document.createElement("canvas"), g = c.getContext("2d");
   g.font = font; const w = Math.max(...lines.map(l => g.measureText(l).width)) + pad * 2, h = lines.length * fs * 1.15 + pad * 2;
   c.width = Math.ceil(w); c.height = Math.ceil(h);
@@ -751,7 +827,7 @@ function faceCanvas(label, bg, small) {
   g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
   g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 10; g.strokeRect(14, 14, 228, 228);
   g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
-  g.font = `900 ${small ? 70 : 170}px Segoe UI, Arial, sans-serif`;
+  g.font = `900 ${small ? 70 : 170}px Segoe UI, Arial, Hiragino Sans, Yu Gothic, Meiryo, Noto Sans JP, sans-serif`;
   g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 8; g.shadowOffsetY = 4;
   g.fillText(label, 128, 136);
   return c;
@@ -1365,13 +1441,13 @@ function draw2D(time) {
     const w = u * 1.15;
     ctx.fillStyle = isS ? "#9b59ff" : isF ? "#ff8a2a" : isC ? (done ? "#2ecc71" : "#3fa7ff") : "#9aa6b8";
     ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 2; rr(x - w / 2, y - w / 2, w, w, u * 0.2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `900 ${u * (isS ? 0.3 : 0.7)}px Segoe UI, Arial`;
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `900 ${u * (isS ? 0.3 : 0.7)}px Segoe UI, Arial, Hiragino Sans, Yu Gothic, Meiryo, sans-serif`;
     ctx.fillText(isS ? "START" : lab, x, y + u * 0.03);
     const lineDir = nd.nb.findIndex(v => v >= 0);
     let cap = isS ? "" : isF ? t("factory") : isC ? t("customer") : "";
     if (k === MAP.start && !isS) cap = "🏁 " + t("start") + " · " + cap;
     if (cap) {
-      ctx.font = `700 ${Math.max(11, u * 0.3)}px Segoe UI, Arial`; ctx.fillStyle = k === MAP.start ? "#6a2fd0" : isF ? "#a3500d" : "#13609e";
+      ctx.font = `700 ${Math.max(11, u * 0.3)}px Segoe UI, Arial, Hiragino Sans, Yu Gothic, Meiryo, sans-serif`; ctx.fillStyle = k === MAP.start ? "#6a2fd0" : isF ? "#a3500d" : "#13609e";
       if (lineDir === 1) { ctx.textAlign = "right"; ctx.fillText(cap, x - w / 2 - u * 0.15, y); }
       else if (lineDir === 3) { ctx.textAlign = "left"; ctx.fillText(cap, x + w / 2 + u * 0.15, y); }
       else ctx.fillText(cap, x, lineDir === 0 ? y + w / 2 + u * 0.3 : y - w / 2 - u * 0.3);
@@ -1657,7 +1733,7 @@ const esc = s => s.replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt
 function renderLB(elId, lv, meId) {
   const a = lbGet(lv), tb = document.getElementById(elId);
   if (!a.length) { tb.innerHTML = `<tr><td style="color:var(--muted)">${t("lbEmpty")}</td></tr>`; return; }
-  tb.innerHTML = a.slice(0, 10).map((e, i) => `<tr class="${e.id === meId ? "me" : ""}"><td>${["🥇","🥈","🥉"][i] || (i + 1) + "."}</td><td>${esc(e.name)}</td><td class="r">⭐ ${e.stars} / 9</td><td class="r">${e.tries} ${lang === "id" ? "percobaan" : "attempts"}</td></tr>`).join("");
+  tb.innerHTML = a.slice(0, 10).map((e, i) => `<tr class="${e.id === meId ? "me" : ""}"><td>${["🥇","🥈","🥉"][i] || (i + 1) + "."}</td><td>${esc(e.name)}</td><td class="r">⭐ ${e.stars} / 9</td><td class="r">${e.tries} ${t("triesUnit")}</td></tr>`).join("");
 }
 
 // ============================ MENU / LANG ============================
@@ -1666,15 +1742,15 @@ function applyLang() {
   document.querySelectorAll("[data-t]").forEach(el => { const v = TXT[lang][el.dataset.t]; if (typeof v === "string") el.innerHTML = v; });
   document.getElementById("how").innerHTML = t("how").map(x => `<div>${x}</div>`).join("");
   document.getElementById("nameIn").placeholder = t("namePh");
-  document.getElementById("btnLang").textContent = lang === "id" ? "EN" : "ID";
-  document.getElementById("btnLang2").textContent = lang === "id" ? "🌐 English" : "🌐 Bahasa Indonesia";
+  document.getElementById("btnLang").textContent = { id: "🌐 ID", en: "🌐 EN", ja: "🌐 日本語" }[lang];
+  document.querySelectorAll("#btnLang2 button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
   document.getElementById("btnCam").textContent = t("cam")[camMode];
   if (MAP) { renderAll(); if (R3.ok) { build3D(); rebuildPreview3D(); } }
   renderLB("lbStart", lbShown);
 }
 function startLevel(lv) {
   level = lv; results = [];
-  playerName = (document.getElementById("nameIn").value || "").trim() || (lang === "id" ? "Pemain" : "Player");
+  playerName = (document.getElementById("nameIn").value || "").trim() || t("playerDef");
   loadTrack(0);
 }
 function openMenu(clear) {
@@ -1703,8 +1779,12 @@ document.getElementById("btnRetry").onclick = () => { const r = results[trackIdx
 document.getElementById("btnNextLevel").onclick = () => startLevel(level === "easy" ? "medium" : "hard");
 document.getElementById("btnNextPlayer").onclick = () => openMenu(true);
 document.getElementById("btnMenu").onclick = () => openMenu(false);
-const toggleLang = () => { lang = lang === "id" ? "en" : "id"; applyLang(); };
-document.getElementById("btnLang").onclick = toggleLang; document.getElementById("btnLang2").onclick = toggleLang;
+const toggleLang = () => { lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; saveLang(); applyLang(); };
+const setLang = l => { lang = l; saveLang(); applyLang(); };
+function saveLang() { try { localStorage.setItem("bv3d_lang", lang); } catch (e) {} }
+try { const sl = localStorage.getItem("bv3d_lang"); if (LANGS.includes(sl)) lang = sl; } catch (e) {}
+document.getElementById("btnLang").onclick = toggleLang;
+document.querySelectorAll("#btnLang2 button").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 const toggleSound = () => { soundOn = !soundOn; document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇"; };
 document.getElementById("btnSound").onclick = toggleSound;
 document.getElementById("btnFull").onclick = () => toggleFull();
